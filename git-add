@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+## Wybór konta
+echo "Wybierz konto:"
+echo "1) UserName1"
+echo "2) UserName2"
+read -r -p "Wybór [1/2]: " choice
+
+case "$choice" in
+  ## Konto 1
+  1)
+    name="UserName1"
+    email="user.1.email@email.com"
+    ssh_host="github.com-UserName1"
+    ;;
+  ## Konto 2
+  2)
+    name="UserName2"
+    email="user.2.email@email.com"
+    ssh_host="github.com-UserName2"
+    ;;
+  ## Niepoprawny wybór
+  *)
+    echo "Niepoprawny wybór." >&2
+    exit 2
+    ;;
+esac
+
+## Miejsce repozytorium; domyślnie to obecnie wybrany folder (.)
+read -r -p "Lokacja repozytorium lokalnego [.]: " dir
+dir="${dir:-.}"
+mkdir -p "$dir"
+cd "$dir"
+
+## Wykonanie 'git init'
+echo "Wykonanie git init:"
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  git init
+fi
+
+## Ustawienie nazwy i maila odpowiedniego konta, żeby commity były pod to konto
+git config --local user.name "$name"
+git config --local user.email "$email"
+
+## Ustawienie origina
+read -r -p "Wklej SSH URL z GitHuba ALBO wpisz WŁAŚCICIEL/REPO (puste żeby pominąć): " input
+
+if [[ -n "$input" ]]; then
+  if [[ "$input" =~ ^git@github\.com:(.+)$ ]]; then
+    path="${BASH_REMATCH[1]}"
+  elif [[ "$input" =~ ^ssh://git@github\.com/(.+)$ ]]; then
+    path="${BASH_REMATCH[1]}"
+  else
+    path="$input"
+  fi
+
+  path="${path%.git}"
+
+  if [[ "$path" == */* ]]; then
+    remote_url="git@${ssh_host}:${path}.git"
+
+    if git remote get-url origin >/dev/null 2>&1; then
+      git remote set-url origin "$remote_url"
+    else
+      git remote add origin "$remote_url"
+    fi
+  else
+    echo "Należało podać GitHub SSH URL albo WŁAŚCICIEL/REPO; NIE USTAWIONO origin." >&2
+    exit 1
+  fi
+fi
+
+
+## checkout na 'main', jeśli istnieje
+echo "Wykonanie checkouta na main, jeśli istnieje w remote"
+if git show-ref --verify --quiet refs/heads/main; then
+  git switch main
+elif git remote get-url origin >/dev/null 2>&1 &&
+     git ls-remote --exit-code --heads origin main >/dev/null 2>&1; then
+  git fetch origin main
+  git switch --track -c main origin/main
+fi
+
+
+
+echo "Ustawiono repo $(pwd) dla $name <$email>."
+if git remote get-url origin >/dev/null 2>&1; then
+  echo "origin: $(git remote get-url origin)"
+else
+  echo "Nie ustawiono origin. Użyj skryptu jeszcze raz albo ustaw to ręcznie."
+fi
