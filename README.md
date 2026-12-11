@@ -16,9 +16,9 @@ Dla każdego konta które chcemy dodać należy tu zmienić tylko `UserName1` na
 
 ### Krok 2.
 Należy pobrać skrypt `git-new` i edytować go; należy dodać nowy/edytować istniejący case, który ma być w takim formacie jaki jest w `git-new`:<br>
-- `name="UserName1"` - UserName1 na odpowiednią nazwę użytkownika dla danego konta<br>
-- `email="user.1.email@email.com"` - user.1.email@email.com na odpowiedni email dla danego konta<br>
-- `ssh_host="github.com-UserName1"` - UserName1 na tą samą nazwę użytkownika co powyżej; ta część ma się zgadzać z tym, co jest w `~/.ssh/config`
+- `name="UserName1"` - `UserName1` na odpowiednią nazwę użytkownika dla danego konta<br>
+- `email="user.1.email@email.com"` - `user.1.email@email.com` na odpowiedni email dla danego konta<br>
+- `ssh_host="github.com-UserName1"` - `UserName1` na tą samą nazwę użytkownika co powyżej; ta część ma się zgadzać z tym, co jest w `~/.ssh/config`
 
 ### Krok 3.
 Skrypt `git-new` należy wstawić do folderu z PATH, np. `~/.local/bin` i zmienić uprawnienia na executable poprzez komendę:
@@ -26,7 +26,7 @@ Skrypt `git-new` należy wstawić do folderu z PATH, np. `~/.local/bin` i zmieni
 chmod +x git-new
 ```
 
-<br>
+
 ## SPOSÓB UŻYCIA
 ### Krok 1.
 Należy utworzyć nowe repozytorium GitHub (ZIGNORUJ TEN KROK JEŚLI JUŻ MASZ REPOZYTORIUM)
